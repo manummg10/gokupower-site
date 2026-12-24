@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoderNet · Test de velocidad de internet</title>
+  <meta name="description" content="Mide la velocidad de bajada, subida, ping y jitter de tu conexión y descubre tu nivel de poder. Sin anuncios y con historial de tus pruebas." />
+  <meta name="theme-color" content="#070b16" />
+  <meta property="og:title" content="PoderNet · ¿Cuál es el nivel de poder de tu internet?" />
+  <meta property="og:description" content="Test de velocidad con bajada, subida, ping, jitter e historial." />
+  <meta property="og:image" content="img/og.png" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://speed.cloudflare.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body data-nivel="0">
+  <div class="aura" aria-hidden="true"></div>
+
+  <header class="cabecera contenedor">
+    <a class="logo" href="./" aria-label="PoderNet, inicio">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M18 2 6 18h8l-2 12 12-16h-8z" fill="currentColor"/></svg>
+      PoderNet
+    </a>
+    <div class="unidades" role="group" aria-label="Unidades">
+      <button type="button" data-unidad="mbps" aria-pressed="true">Mbps</button>
+      <button type="button" data-unidad="mbs" aria-pressed="false">MB/s</button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="medidor" aria-labelledby="titulo">
+      <h1 id="titulo" class="visualmente-oculto">Test de velocidad de internet</h1>
+
+      <div class="esfera">
+        <svg viewBox="0 0 300 300" class="esfera-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="grad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="var(--c1)" />
+              <stop offset="1" stop-color="var(--c2)" />
+            </linearGradient>
+          </defs>
+          <path class="arco-fondo" d="" id="arco-fondo" />
+          <path class="arco-valor" d="" id="arco-valor" stroke="url(#grad)" />
+          <g id="marcas"></g>
+          <g id="aguja" class="aguja"><circle cx="150" cy="32" r="13" class="punto-halo" /><circle cx="150" cy="32" r="7" /></g>
+        </svg>
+        <div class="esfera-centro">
+          <p class="fase" id="fase">Listo para medir</p>
+          <p class="cifra"><span id="cifra">0</span> <small id="unidad-cifra">Mbps</small></p>
+        </div>
+      </div>
+      <button type="button" class="boton-ir" id="ir">
+        <span class="ir-texto">Empezar</span>
+      </button>
+
+      <div class="progreso" aria-hidden="true"><div id="barra"></div></div>
+
+      <ul class="metricas" aria-live="polite">
+        <li id="m-ping"><span class="m-nombre">Ping</span><b>–</b><small>ms</small></li>
+        <li id="m-jitter"><span class="m-nombre">Jitter</span><b>–</b><small>ms</small></li>
+        <li id="m-bajada"><span class="m-nombre">↓ Bajada</span><b>–</b><small class="u">Mbps</small></li>
+        <li id="m-subida"><span class="m-nombre">↑ Subida</span><b>–</b><small class="u">Mbps</small></li>
+      </ul>
+      <p class="servidor" id="servidor">Se mide contra el servidor de Cloudflare más cercano. La prueba gasta entre 50 y 150 MB: ojo si usas datos móviles.</p>
+    </section>
+
+    <section class="resultado" id="resultado" hidden aria-labelledby="nivel-titulo">
+      <div class="nivel">
+        <span class="nivel-icono" id="nivel-icono">⚡</span>
+        <div>
+          <p class="nivel-antes">Tu nivel de poder</p>
+          <h2 id="nivel-titulo">—</h2>
+          <p id="nivel-texto"></p>
+        </div>
+      </div>
+      <ol class="escala" id="escala" aria-label="Niveles de poder"></ol>
+      <h3 class="sub">¿Qué puedes hacer con esta conexión?</h3>
+      <ul class="usos" id="usos"></ul>
+      <div class="acciones">
+        <button type="button" class="boton" id="compartir">Compartir resultado</button>
+        <button type="button" class="boton boton-borde" id="repetir">Repetir test</button>
+      </div>
+    </section>
+
+    <section class="historial" id="historial" hidden aria-labelledby="hist-titulo">
+      <div class="historial-cabecera">
+        <h2 id="hist-titulo">Tus pruebas</h2>
+        <button type="button" class="enlace" id="borrar-historial">Borrar historial</button>
+      </div>
+      <div class="grafica" id="grafica" aria-hidden="true"></div>
+      <div class="tabla-envoltura">
+        <table>
+          <thead><tr><th>Fecha</th><th>Bajada</th><th>Subida</th><th>Ping</th><th>Nivel</th></tr></thead>
+          <tbody id="tabla"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie contenedor">
+    <p>Mediciones con los servidores públicos de <a href="https://speed.cloudflare.com" target="_blank" rel="noreferrer">Cloudflare</a>. Tus resultados solo se guardan en este navegador.</p>
+    <p>Diseñado y programado por <a href="https://manuportfoliobeta.netlify.app/" target="_blank" rel="noreferrer">Manu Moraira</a>.</p>
+  </footer>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
